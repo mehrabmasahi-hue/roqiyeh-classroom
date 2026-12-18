@@ -200,7 +200,53 @@ body.standalone #oc-root #oc-auth input:focus {
 }
 </style>
 
+
+<style id="oc-video-only">
+#oc-final-workspace .oc-final-footer,
+#oc-final-workspace [data-panel="chat"],
+#oc-final-workspace [data-panel="board"],
+#oc-final-workspace [data-panel="audio"],
+#oc-final-workspace [data-panel="attendance"],
+#oc-final-workspace #oc-call-audio {display:none!important}
+#oc-final-workspace .oc-final-view[data-panel="video"] {
+ display:flex!important;flex-direction:column!important;
+}
+#oc-final-workspace .oc-final-view[data-panel="video"] .oc-card {
+ width:100%;max-width:850px;margin:12px auto!important;
+}
+#oc-final-workspace .oc-final-view[data-panel="video"] video {
+ width:100%;max-height:38vh;min-height:130px;object-fit:contain;
+ background:#101820;border-radius:14px;
+}
+#oc-final-workspace .oc-final-menu [data-view="chat"],
+#oc-final-workspace .oc-final-menu [data-view="board"],
+#oc-final-workspace .oc-final-menu [data-view="audio"],
+#oc-final-workspace .oc-final-menu [data-view="attendance"] {display:none!important}
+#oc-final-workspace .oc-final-menu [data-view="settings"] {display:none!important}
+#oc-final-workspace.teacher .oc-final-menu [data-view="settings"] {display:block!important}
+#oc-root #oc-create-box {display:none}
+#oc-root #oc-invite-code,
+#oc-root #oc-join,
+#oc-root #oc-message,
+#oc-root #oc-send,
+#oc-root #oc-file,
+#oc-root #oc-upload,
+#oc-root #oc-record,
+#oc-root #oc-attend,
+#oc-root #oc-att-open,
+#oc-root #oc-pen,
+#oc-root #oc-eraser,
+#oc-root #oc-clear {display:none!important}
+#oc-root #oc-class-select {display:none!important}
+#oc-root #oc-call-audio {display:none!important}
+</style>
+
+
+<style>
+#oc-peer{min-height:48px;padding:10px;border:1px solid #cbd5e1;border-radius:12px;background:white}
+</style>
 </head>
+
 <body class="standalone">
 
 <button id="oc-launch" type="button">🌐 ورود به کلاس آنلاین</button>
@@ -208,10 +254,26 @@ body.standalone #oc-root #oc-auth input:focus {
  <div class="oc-top"><h2>کلاس آنلاین رقیه نریمانی</h2><div class="oc-row"><span id="oc-who">مهمان</span><button class="secondary" id="oc-close">بازگشت به درس‌ها</button></div></div>
  <div class="oc-body">
   <div id="oc-auth" class="oc-card">
-   <h3>ورود یا ساخت حساب دانش‌آموز</h3>
-   <p class="oc-muted">برای حساب معلم، مدیر باید نقش معلم را در جدول oc_profiles تأیید کند.</p>
-   <div class="oc-grid"><label>ایمیل<input id="oc-email" type="email" autocomplete="username"></label><label>رمز عبور<input id="oc-password" type="password" autocomplete="current-password"></label></div>
-   <div class="oc-row" style="margin-top:10px"><button id="oc-login">ورود</button><button class="secondary" id="oc-signup">ساخت حساب دانش‌آموز</button></div><p id="oc-auth-status" class="oc-muted" role="status"></p>
+   <h3>ورود دانش‌آموز به کلاس</h3>
+   <p class="oc-muted">نام خود را بنویسید. برای ورود، از لینک اختصاصی کلاس استفاده کنید.</p>
+   <label>نام و نام خانوادگی
+    <input id="oc-student-name" type="text" maxlength="60"
+      placeholder="مثلاً علی رضایی" autocomplete="name">
+   </label>
+   <button id="oc-student-enter" style="width:100%;margin-top:12px">
+    ورود به کلاس
+   </button>
+   <details style="margin-top:18px">
+    <summary>ورود معلم</summary>
+    <div class="oc-grid" style="margin-top:12px">
+     <label>ایمیل<input id="oc-email" type="email" autocomplete="username"></label>
+     <label>رمز عبور<input id="oc-password" type="password" autocomplete="current-password"></label>
+    </div>
+    <div class="oc-row" style="margin-top:10px">
+     <button id="oc-login">ورود معلم</button>
+    </div>
+   </details>
+   <p id="oc-auth-status" class="oc-muted" role="status"></p>
   </div>
   <div id="oc-app" class="oc-hidden">
    <div class="oc-card">
@@ -270,7 +332,7 @@ body.standalone #oc-root #oc-auth input:focus {
     <div class="oc-card"><h3>🟢 حضور و غیاب</h3><p class="oc-muted">معلم جلسه حضور و غیاب را باز می‌کند؛ دانش‌آموز با انتخاب دکمه حضور خود را اعلام می‌کند.</p><div class="oc-row"><button id="oc-att-open" class="oc-hidden">شروع حضور و غیاب</button><button id="oc-attend">ثبت حضور من</button></div><div id="oc-att-status" class="oc-muted"></div><div id="oc-att-list" class="oc-list"></div></div>
    </div>
    <div class="oc-card"><div class="oc-row"><h3 style="flex:1">🖍 تخته هوشمند</h3><button id="oc-pen">قلم</button><button id="oc-eraser" class="secondary">پاک‌کن</button><button id="oc-clear" class="danger">پاک‌کردن تخته</button></div><canvas id="oc-board" width="1200" height="500"></canvas><p class="oc-muted">تغییرات تخته برای اعضای همان کلاس همگام می‌شود.</p></div>
-   <div class="oc-card"><h3>📹 تماس صوتی / تصویری دونفره</h3><p class="oc-muted">برای تماس، شناسه کاربری طرف مقابل را وارد کنید. تماس مستقیم مرورگر است؛ برای پایداری روی شبکه‌های مختلف باید TURN تنظیم شود. تماس گروهی نیازمند سرور SFU مانند LiveKit است و در این بسته فعال نشده است.</p><div class="oc-row"><input id="oc-peer" placeholder="شناسه کاربری مخاطب (UUID)" style="flex:1"><button id="oc-call-audio">تماس صوتی</button><button id="oc-call-video">تماس تصویری</button><button id="oc-hangup" class="danger">پایان تماس</button></div><div class="oc-row"><video id="oc-local" autoplay muted playsinline></video><video id="oc-remote" autoplay playsinline></video></div><p id="oc-call-status" class="oc-muted"></p></div>
+   <div class="oc-card"><h3>📹 تماس صوتی / تصویری دونفره</h3><p class="oc-muted">برای تماس، شناسه کاربری طرف مقابل را وارد کنید. تماس مستقیم مرورگر است؛ برای پایداری روی شبکه‌های مختلف باید TURN تنظیم شود. تماس گروهی نیازمند سرور SFU مانند LiveKit است و در این بسته فعال نشده است.</p><div class="oc-row"><select id="oc-peer" style="flex:1;min-width:130px"><option value="">انتخاب دانش‌آموز</option></select><button id="oc-call-audio">تماس صوتی</button><button id="oc-call-video">تماس تصویری</button><button id="oc-hangup" class="danger">پایان تماس</button></div><div class="oc-row"><video id="oc-local" autoplay muted playsinline></video><video id="oc-remote" autoplay playsinline></video></div><p id="oc-call-status" class="oc-muted"></p></div>
   </div>
  </div>
 </section>
@@ -377,12 +439,12 @@ body.oc-workspace-active {overflow:hidden!important}
  </header>
 
  <div class="oc-final-menu" id="oc-final-menu">
-  <button data-view="settings">⚙️ کلاس‌ها و تنظیمات</button>
-  <button class="teacher-only" data-view="attendance">📋 حضور و غیاب</button>
-  <button class="teacher-only" data-view="board">✏️ فعال‌کردن تخته هوشمند</button>
-  <button data-view="chat">💬 بازگشت به گفتگو</button>
+  <button class="teacher-only" data-view="settings">⚙️ مدیریت کلاس و ساخت لینک</button>
+
+
+
   <button data-view="video">📹 تماس تصویری</button>
-  <button data-view="audio">🎙 گفتگوی صوتی</button>
+
   <button class="teacher-only" id="oc-final-end-class">⏹ پایان کلاس</button>
  </div>
 
@@ -462,7 +524,7 @@ body.oc-workspace-active {overflow:hidden!important}
  };
  $("oc-final-end-class").onclick=()=>{
   if(confirm("آیا می‌خواهید از محیط کلاس خارج شوید؟")){
-   showView("chat");
+   showView("video");
    menu.classList.remove("open");
   }
  };

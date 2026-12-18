@@ -21,6 +21,13 @@ async function afterLogin(user){
  const {data:profile,error}=await state.sb.from('oc_profiles').select('*').eq('id',user.id).maybeSingle();
  if(error){say('oc-auth-status',error.message);return}
  if(!profile){say('oc-auth-status','پروفایل هنوز ساخته نشده است. SQL نصب را اجرا کنید و دوباره وارد شوید.');return}
+ if(user.is_anonymous){
+  const guestName=(user.user_metadata?.display_name||'دانش‌آموز').trim();
+  const upd=await state.sb.from('oc_profiles')
+   .update({display_name:guestName}).eq('id',user.id);
+  if(upd.error){say('oc-auth-status','ذخیره نام انجام نشد: '+upd.error.message);return}
+  profile.display_name=guestName;
+ }
  state.profile=profile;
  if(state.inbox) await state.sb.removeChannel(state.inbox);
  state.inbox=state.sb.channel('oc-inbox-'+user.id).on('broadcast',{event:'signal'},async({payload})=>handleInbox(payload)).subscribe();
@@ -30,7 +37,30 @@ async function afterLogin(user){
  $('oc-create-box').classList.toggle('oc-hidden',profile.role!=='teacher');
  $('oc-att-open').classList.toggle('oc-hidden',profile.role!=='teacher');
  await loadRooms();
+ const invite=new URLSearchParams(location.search).get('code');
+ if(invite){
+  $('oc-invite-code').value=invite;
+  await joinRoom();
+ }
 }
+
+async function studentAuth(){
+ const name=$('oc-student-name').value.trim();
+ if(name.length<2)return say('oc-auth-status','نام را کامل وارد کنید.');
+ if(!state.sb)return say('oc-auth-status','اتصال سامانه آماده نیست؛ صفحه را دوباره باز کنید.');
+ say('oc-auth-status','در حال ورود به کلاس…');
+ try{
+  const {data,error}=await state.sb.auth.signInAnonymously({
+   options:{data:{display_name:name}}
+  });
+  if(error)throw error;
+  if(data.user)await afterLogin(data.user);
+ }catch(e){
+  say('oc-auth-status','ورود مهمان ناموفق بود: '+e.message+
+   ' — ورود ناشناس باید در تنظیمات Supabase فعال شود.');
+ }
+}
+
 async function auth(mode){
  const email=$('oc-email').value.trim(),password=$('oc-password').value;
  if(!email||password.length<8){say('oc-auth-status','ایمیل و رمز حداقل ۸ کاراکتری وارد کنید.');return}
@@ -47,9 +77,28 @@ async function loadRooms(){
  (data||[]).forEach(m=>{if(m.oc_rooms){const o=document.createElement('option');o.value=m.oc_rooms.id;o.textContent=m.oc_rooms.name;sel.append(o)}});
  if(sel.options.length){sel.value=state.room||sel.options[0].value;await selectRoom(sel.value)}else{state.room=null;say('oc-chat-status','هنوز عضو کلاسی نیستید. معلم باید کلاس بسازد و اعضا را اضافه کند.')}
 }
+
+async function loadRoomMembers(){
+ const sel=$('oc-peer');
+ if(!sel||!state.room)return;
+ sel.innerHTML='<option value="">انتخاب دانش‌آموز</option>';
+ const {data,error}=await state.sb.from('oc_members')
+  .select('user_id,oc_profiles(display_name)')
+  .eq('room_id',state.room);
+ if(error){say('oc-call-status','فهرست اعضا: '+error.message);return}
+ (data||[]).forEach(m=>{
+  if(m.user_id===state.user.id)return;
+  const o=document.createElement('option');
+  o.value=m.user_id;
+  o.textContent=m.oc_profiles?.display_name||'دانش‌آموز';
+  sel.appendChild(o);
+ });
+}
+
 async function selectRoom(id){
  if(state.channel)await state.sb.removeChannel(state.channel);
  state.room=id;state.strokes=[];drawBoard();
+ await loadRoomMembers();
  const {data:msgs,error}=await state.sb.from('oc_messages').select('*').eq('room_id',id).order('created_at').limit(100);
  if(error){say('oc-chat-status',error.message);return}
  $('oc-messages').innerHTML='';(msgs||[]).forEach(renderMessage);
@@ -95,7 +144,10 @@ async function createRoom(){
  if(error)return say('oc-chat-status',error.message);
  const m=await state.sb.from('oc_members').insert({room_id:data.id,user_id:state.user.id,role:'teacher'});
  if(m.error)return say('oc-chat-status',m.error.message);
- $('oc-class-name').value='';$('oc-invite-result').textContent='کد دعوت کلاس: '+data.invite_code+' — آن را فقط به اعضای مجاز بدهید.';await loadRooms();$('oc-class-select').value=data.id;await selectRoom(data.id);
+ $('oc-class-name').value='';const inviteUrl=new URL(location.pathname,location.origin);
+ inviteUrl.searchParams.set('code',data.invite_code);
+ $('oc-invite-result').innerHTML='لینک ورود دانش‌آموزان: <a href="'+esc(inviteUrl.href)+'">'+esc(inviteUrl.href)+'</a>';
+await loadRooms();$('oc-class-select').value=data.id;await selectRoom(data.id);
 }
 async function joinRoom(){
  const code=$('oc-invite-code').value.trim().toUpperCase();
@@ -165,7 +217,7 @@ async function handleInbox(p){
  }catch(e){say('oc-call-status','خطای تماس: '+e.message);hangup(false)}
 }
 async function startCall(video){
- const peer=$('oc-peer').value.trim();if(!peer||peer===state.user.id)return say('oc-call-status','شناسه کاربری معتبر مخاطب را وارد کنید.');
+ const peer=$('oc-peer').value;if(!peer||peer===state.user.id)return say('oc-call-status','ابتدا یک دانش‌آموز را انتخاب کنید.');
  if(!navigator.mediaDevices?.getUserMedia)return say('oc-call-status','مرورگر باید از HTTPS و تماس پشتیبانی کند.');
  try{await makePeer(peer,video,true);say('oc-call-status','درخواست تماس ارسال شد؛ منتظر پاسخ مخاطب هستیم.')}
  catch(e){say('oc-call-status','تماس برقرار نشد: '+e.message);hangup(false)}
@@ -179,7 +231,7 @@ function hangup(notify=true){
 }
 function bind(){
  $('oc-launch').onclick=()=>root(true);$('oc-close').onclick=()=>root(false);
- $('oc-login').onclick=()=>auth('login');$('oc-signup').onclick=()=>auth('signup');
+ $('oc-login').onclick=()=>auth('login');$('oc-student-enter').onclick=studentAuth;
  $('oc-logout').onclick=async()=>{hangup();await state.sb.auth.signOut();state.user=null;state.profile=null;$('oc-app').classList.add('oc-hidden');$('oc-auth').classList.remove('oc-hidden')};
  $('oc-refresh').onclick=loadRooms;$('oc-create').onclick=createRoom;$('oc-join').onclick=joinRoom;$('oc-class-select').onchange=e=>selectRoom(e.target.value);
  $('oc-send').onclick=()=>{const v=$('oc-message').value.trim();if(v){sendMessage(v);$('oc-message').value=''}};$('oc-message').onkeydown=e=>{if(e.key==='Enter')$('oc-send').click()};
