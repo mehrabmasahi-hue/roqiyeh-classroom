@@ -103,6 +103,68 @@ body.standalone #oc-auth {
 }
 </style>
 
+
+<style id="oc-final-screen-fix">
+html,body {width:100%;height:100%;margin:0;overflow:hidden!important}
+body.standalone #oc-root {
+ position:fixed!important;inset:0!important;
+ width:100vw!important;height:100dvh!important;
+ min-height:0!important;overflow:hidden!important;
+}
+body.standalone #oc-root .oc-body {
+ display:flex!important;flex-direction:column!important;
+ width:100%!important;max-width:none!important;
+ height:calc(100dvh - 65px)!important;
+ min-height:0!important;margin:0!important;
+ padding:0!important;overflow:hidden!important;
+}
+body.standalone #oc-app:not(.oc-hidden) {
+ display:flex!important;flex:1!important;
+ flex-direction:column!important;
+ min-height:0!important;overflow:hidden!important;
+}
+body.standalone #oc-app > .oc-card {display:none!important}
+body.standalone #oc-messenger-shell {display:none!important}
+body.standalone #oc-final-workspace {
+ display:flex!important;flex:1!important;
+ flex-direction:column!important;
+ width:100%!important;height:100%!important;
+ min-height:0!important;margin:0!important;
+ border:0!important;border-radius:0!important;
+ box-shadow:none!important;overflow:hidden!important;
+}
+body.standalone #oc-final-workspace .oc-final-body {
+ flex:1!important;min-height:0!important;overflow:hidden!important;
+}
+body.standalone #oc-final-workspace .oc-final-view {
+ display:none;position:absolute;inset:0;
+ padding:12px;overflow:auto;
+}
+body.standalone #oc-final-workspace .oc-final-view.active {
+ display:flex!important;flex-direction:column;gap:10px;
+}
+body.standalone #oc-final-workspace .oc-final-view > .oc-card {
+ display:flex!important;flex-direction:column;
+ flex:1;min-height:0;width:100%;margin:0!important;
+}
+body.standalone #oc-final-chat #oc-messages {
+ flex:1;min-height:160px;overflow:auto;
+}
+body.standalone #oc-final-chat input {min-width:0}
+body.standalone #oc-final-board canvas {
+ width:100%;height:55vh;max-height:600px;
+}
+body.standalone #oc-final-video video {
+ width:min(100%,440px);min-height:150px;background:#111;
+}
+body.standalone #oc-final-workspace .oc-final-footer {display:none!important}
+@media(max-width:600px) {
+ body.standalone #oc-root .oc-top {padding:8px}
+ body.standalone #oc-final-workspace .oc-final-header {height:56px;padding:0 10px}
+ body.standalone #oc-final-workspace .oc-final-view {padding:8px}
+}
+</style>
+
 </head>
 <body class="standalone">
 
@@ -333,24 +395,17 @@ body.oc-workspace-active {overflow:hidden!important}
   moveCard("#oc-messages","oc-final-chat");
   moveCard("#oc-board","oc-final-board");
   moveCard("#oc-att-list","oc-final-attendance");
-  moveCard("#oc-call-video","oc-final-video");
-  moveCard("#oc-call-audio","oc-final-video");
+  moveCard("#oc-peer","oc-final-video");
 
-  const cards=[...document.querySelectorAll("body .oc-card")];
-  cards.forEach(card=>{
-   if(root.contains(card))return;
-   const text=(card.innerText||"").toLowerCase();
-   if(text.includes("تخته")||text.includes("whiteboard"))
-    $("oc-final-board").appendChild(card);
-   else if(text.includes("حضور")||text.includes("attendance"))
-    $("oc-final-attendance").appendChild(card);
-   else if(text.includes("تماس تصویری")||text.includes("video call"))
-    $("oc-final-video").appendChild(card);
-   else if(text.includes("تماس صوتی")||text.includes("audio call"))
-    $("oc-final-audio").appendChild(card);
-   else if(text.includes("پیام")||text.includes("گفتگو"))
-    $("oc-final-chat").appendChild(card);
-  });
+  const settings=$("oc-final-settings");
+  const app=$("oc-app");
+  if(settings && app){
+   const create=app.querySelector("#oc-create-box");
+   if(create && !settings.contains(create)){
+    const card=create.closest(".oc-card");
+    if(card && !settings.contains(card))settings.appendChild(card);
+   }
+  }
  }
  function showView(name){
   document.querySelectorAll("#oc-final-workspace .oc-final-view")
