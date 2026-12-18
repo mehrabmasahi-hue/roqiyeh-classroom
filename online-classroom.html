@@ -165,6 +165,41 @@ body.standalone #oc-final-workspace .oc-final-footer {display:none!important}
 }
 </style>
 
+
+<style id="oc-login-input-fix">
+body.standalone #oc-root #oc-auth {
+  position:relative!important;
+  z-index:100010!important;
+  pointer-events:auto!important;
+  isolation:isolate;
+}
+body.standalone #oc-root #oc-auth label,
+body.standalone #oc-root #oc-auth input {
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:100011!important;
+  touch-action:manipulation!important;
+  user-select:text!important;
+  -webkit-user-select:text!important;
+  -webkit-touch-callout:default!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+body.standalone #oc-root #oc-auth input {
+  display:block!important;
+  width:100%!important;
+  min-height:54px!important;
+  background:#fff!important;
+  color:#183047!important;
+  cursor:text!important;
+  outline-offset:2px;
+}
+body.standalone #oc-root #oc-auth input:focus {
+  border:2px solid #176b68!important;
+  box-shadow:0 0 0 3px #176b6822!important;
+}
+</style>
+
 </head>
 <body class="standalone">
 
@@ -450,6 +485,43 @@ body.oc-workspace-active {overflow:hidden!important}
  });
  observer.observe(document.body,{childList:true,subtree:true});
  showView("chat");
+})();
+</script>
+
+
+<script id="oc-login-input-focus-fix">
+(function(){
+  function prepareLoginInputs(){
+    ["oc-email","oc-password"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(!el)return;
+      el.disabled=false;
+      el.readOnly=false;
+      el.tabIndex=0;
+      el.style.pointerEvents="auto";
+      el.setAttribute("autocomplete",
+        id==="oc-email" ? "username" : "current-password");
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded",prepareLoginInputs);
+  prepareLoginInputs();
+
+  document.addEventListener("pointerdown",function(e){
+    var el=e.target;
+    if(el && (el.id==="oc-email" || el.id==="oc-password")){
+      prepareLoginInputs();
+      el.focus();
+    }
+  },true);
+
+  document.addEventListener("touchstart",function(e){
+    var el=e.target;
+    if(el && (el.id==="oc-email" || el.id==="oc-password")){
+      prepareLoginInputs();
+      el.focus();
+    }
+  },{capture:true,passive:true});
 })();
 </script>
 
