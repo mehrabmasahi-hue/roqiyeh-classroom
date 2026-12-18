@@ -1,6 +1,56 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b50">
+<title>کلاس آنلاین رقیه نریمانی</title>
+<link rel="stylesheet" href="./online-classroom.css">
+
+<style>
+html,body{margin:0;min-height:100%;font-family:Tahoma,Vazirmatn,sans-serif}
+body.standalone{background:#edf3f8;color:#183047;direction:rtl}
+body.standalone #oc-launch{display:none!important}
+body.standalone #oc-root{
+ position:relative!important;inset:auto!important;
+ width:100%;height:100vh;height:100dvh;min-height:100vh;
+ display:flex!important;flex-direction:column;
+ overflow:hidden;background:#edf3f8;color:#183047;
+}
+body.standalone #oc-root .oc-top{
+ background:linear-gradient(110deg,#123b50,#176b68);
+ padding:14px;box-shadow:0 4px 18px #123b5022;
+}
+body.standalone #oc-root .oc-body{
+ width:100%;max-width:1180px;margin:auto;padding:14px;overflow:auto;
+}
+body.standalone #oc-root .oc-card{
+ background:#fff;border:1px solid #dce6ef;border-radius:16px;
+ padding:15px;margin:10px 0;box-shadow:0 6px 20px #17324d0b;
+}
+body.standalone #oc-root .oc-grid{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
+}
+body.standalone #oc-root input,
+body.standalone #oc-root textarea{
+ min-height:43px;box-sizing:border-box;
+}
+body.standalone #oc-root button{min-height:40px}
+body.standalone #oc-root #oc-board{
+ width:100%;height:clamp(230px,42vh,430px);
+}
+body.standalone #oc-root video{max-width:100%}
+@media(max-width:600px){
+ body.standalone #oc-root .oc-body{padding:8px}
+ body.standalone #oc-root .oc-card{padding:11px}
+}
+</style>
+
+</head>
+<body class="standalone">
 
 <button id="oc-launch" type="button">🌐 ورود به کلاس آنلاین</button>
-<section id="oc-root" aria-label="محیط آنلاین کلاس">
+<section id="oc-root" class="open" aria-label="محیط آنلاین کلاس">
  <div class="oc-top"><h2>کلاس آنلاین رقیه نریمانی</h2><div class="oc-row"><span id="oc-who">مهمان</span><button class="secondary" id="oc-close">بازگشت به درس‌ها</button></div></div>
  <div class="oc-body">
   <div id="oc-auth" class="oc-card">
@@ -13,6 +63,15 @@
    <div class="oc-card">
     <div class="oc-row"><h3 style="flex:1">کلاس‌ها و گروه‌ها</h3><button id="oc-refresh" class="secondary">به‌روزرسانی</button><button id="oc-logout" class="danger">خروج</button></div>
     <div class="oc-grid"><div><label>کلاس‌های من<select id="oc-class-select" style="width:100%;padding:10px;border-radius:10px"></select></label></div><div id="oc-create-box" class="oc-hidden"><label>نام کلاس جدید<input id="oc-class-name"></label><button id="oc-create" style="margin-top:7px">ساخت کلاس</button></div></div>
+
+    <div class="oc-card">
+      <h3>پیوستن به کلاس با کد دعوت</h3>
+      <div class="oc-row">
+        <input id="oc-invite-code" placeholder="کد دعوت کلاس" autocomplete="off" style="flex:1">
+        <button id="oc-join">پیوستن به کلاس</button>
+      </div>
+      <p id="oc-invite-result" class="oc-muted"></p>
+    </div>
     <p id="oc-role" class="oc-muted"></p>
    </div>
    <div class="oc-grid">
@@ -24,3 +83,8 @@
   </div>
  </div>
 </section>
+
+<script src="./config.js"></script>
+<script type="module" src="./online-classroom.js"></script>
+</body>
+</html>
