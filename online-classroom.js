@@ -288,11 +288,13 @@ function bind(){
  const c=$('oc-board');c.onpointerdown=e=>{if(!state.room)return;c.setPointerCapture(e.pointerId);state.stroke={color:state.tool==='eraser'?'#ffffff':'#1f5c50',width:state.tool==='eraser'?28:4,points:[pos(e)]};state.strokes.push(state.stroke);drawBoard()};
  c.onpointermove=e=>{if(!state.stroke)return;state.stroke.points.push(pos(e));drawBoard()};
  c.onpointerup=()=>{if(state.stroke){state.stroke=null;saveBoard()}};
- $('oc-camera-test').onclick=async()=>{
+ window.ocCameraTest=async function(){
   const b=$('oc-camera-test');
+  if(!b)return;
   b.disabled=true;
+  say('oc-call-status','در حال درخواست دسترسی دوربین و میکروفون...');
   try{await requestMediaAccess(true)}
-  catch(e){say('oc-call-status',e.message)}
+  catch(e){say('oc-call-status','خطا: '+(e.message||e))}
   finally{b.disabled=false}
  };
  $('oc-call-audio').onclick=()=>startCall(false);$('oc-call-video').onclick=()=>startCall(true);$('oc-hangup').onclick=hangup;

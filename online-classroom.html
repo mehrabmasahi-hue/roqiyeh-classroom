@@ -347,7 +347,7 @@ body.standalone #oc-root #oc-auth input:focus {
     <div class="oc-card"><h3>🟢 حضور و غیاب</h3><p class="oc-muted">معلم جلسه حضور و غیاب را باز می‌کند؛ دانش‌آموز با انتخاب دکمه حضور خود را اعلام می‌کند.</p><div class="oc-row"><button id="oc-att-open" class="oc-hidden">شروع حضور و غیاب</button><button id="oc-attend">ثبت حضور من</button></div><div id="oc-att-status" class="oc-muted"></div><div id="oc-att-list" class="oc-list"></div></div>
    </div>
    <div class="oc-card"><div class="oc-row"><h3 style="flex:1">🖍 تخته هوشمند</h3><button id="oc-pen">قلم</button><button id="oc-eraser" class="secondary">پاک‌کن</button><button id="oc-clear" class="danger">پاک‌کردن تخته</button></div><canvas id="oc-board" width="1200" height="500"></canvas><p class="oc-muted">تغییرات تخته برای اعضای همان کلاس همگام می‌شود.</p></div>
-   <div class="oc-card"><h3>📹 تماس تصویری</h3><p class="oc-muted">برای تماس، شناسه کاربری طرف مقابل را وارد کنید. تماس مستقیم مرورگر است؛ برای پایداری روی شبکه‌های مختلف باید TURN تنظیم شود. تماس گروهی نیازمند سرور SFU مانند LiveKit است و در این بسته فعال نشده است.</p><div class="oc-row"><select id="oc-peer" style="flex:1;min-width:130px"><option value="">انتخاب دانش‌آموز</option></select><button id="oc-call-audio">تماس صوتی</button><button id="oc-camera-test" type="button">🎥 فعال‌سازی دوربین و میکروفون</button><button id="oc-call-video">تماس تصویری</button><button id="oc-hangup" class="danger">پایان تماس</button></div><div class="oc-row"><video id="oc-local" autoplay muted playsinline></video><video id="oc-remote" autoplay playsinline></video></div><p id="oc-call-status" class="oc-muted"></p></div>
+   <div class="oc-card"><h3>📹 تماس تصویری</h3><p class="oc-muted">برای تماس، شناسه کاربری طرف مقابل را وارد کنید. تماس مستقیم مرورگر است؛ برای پایداری روی شبکه‌های مختلف باید TURN تنظیم شود. تماس گروهی نیازمند سرور SFU مانند LiveKit است و در این بسته فعال نشده است.</p><div class="oc-row"><select id="oc-peer" style="flex:1;min-width:130px"><option value="">انتخاب دانش‌آموز</option></select><button id="oc-call-audio">تماس صوتی</button><button id="oc-camera-test" type="button" onclick="window.ocCameraTest ? window.ocCameraTest() : window.ocCameraTestFallback()">🎥 فعال‌سازی دوربین و میکروفون</button><button id="oc-call-video">تماس تصویری</button><button id="oc-hangup" class="danger">پایان تماس</button></div><div class="oc-row"><video id="oc-local" autoplay muted playsinline></video><video id="oc-remote" autoplay playsinline></video></div><p id="oc-call-status" class="oc-muted"></p></div>
   </div>
  </div>
 </section>
@@ -600,6 +600,38 @@ body.oc-workspace-active {overflow:hidden!important}
     }
   },{capture:true,passive:true});
 })();
+</script>
+
+
+<script id="oc-camera-independent-fallback">
+window.ocCameraTestFallback = async function(){
+ const status=document.getElementById('oc-call-status');
+ const video=document.getElementById('oc-local');
+ const button=document.getElementById('oc-camera-test');
+ const say=m=>{if(status)status.textContent=m};
+ if(button)button.disabled=true;
+ try{
+  if(!window.isSecureContext)throw new Error('صفحه باید با HTTPS باز شود.');
+  if(!navigator.mediaDevices?.getUserMedia)
+   throw new Error('مرورگر دسترسی دوربین را پشتیبانی نمی‌کند.');
+  say('در حال درخواست دسترسی دوربین و میکروفون...');
+  if(window.ocCameraFallbackStream)
+   window.ocCameraFallbackStream.getTracks().forEach(t=>t.stop());
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
+  window.ocCameraFallbackStream=stream;
+  if(video){
+   video.srcObject=stream;
+   video.muted=true;
+   video.playsInline=true;
+   await video.play();
+  }
+  say('دوربین و میکروفون فعال شدند؛ پیش‌نمایش دوربین نمایش داده شد.');
+ }catch(e){
+  say('فعال‌سازی ناموفق: '+(e.message||e));
+ }finally{
+  if(button)button.disabled=false;
+ }
+};
 </script>
 
 </body>
