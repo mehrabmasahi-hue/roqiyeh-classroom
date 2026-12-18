@@ -78,10 +78,10 @@ let progress={done:{},name:'',reports:{},activeSeconds:0,lastActivity:0,parentPi
 try{progress=Object.assign(progress,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('smartClassroomProgress_v1')||'null');if(old){if(!progress.name&&old.name)progress.name=old.name;if(old.done)progress.done=Object.assign({},old.done,progress.done||{});}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}}
-function enterClass(){const n=document.getElementById('gateName').value.replace(/\s+/g,' ').trim();if(!n){document.getElementById('gateName').focus();return}progress.name=n;persist();showClass();}
-function showClass(){document.getElementById('nameGate').classList.add('hiddenLayer');document.getElementById('studentHello').textContent='سلام '+progress.name+' 🌟';render();}
+function enterClass(){const input=document.getElementById('gateName');const n=(input?.value||'').replace(/\s+/g,' ').trim();if(!n){input?.focus();return}progress.name=n;persist();showClass();}
+function showClass(){const gate=document.getElementById('nameGate');if(gate)gate.classList.add('hiddenLayer');const hello=document.getElementById('studentHello');if(hello)hello.textContent='سلام '+(progress.name||'دانش‌آموز')+' 🌟';try{render();}catch(e){console.error('Classroom render error:',e);const label=document.getElementById('progressLabel');if(label)label.textContent='کلاس باز شد؛ برای بارگذاری بازی‌ها صفحه را تازه‌سازی کنید.';}}
 if(progress.name)showClass();else document.getElementById('nameGate').classList.remove('hiddenLayer');
-function allGames(){return [...document.querySelectorAll('.game,.miniCard')].map(el=>({el,id:el.getAttribute('onclick').match(/'(.+?)'/)[1],name:el.querySelector('.title,b').textContent.trim()}));}
+function allGames(){return [...document.querySelectorAll('.game,.miniCard')].map((el,i)=>{const raw=el.getAttribute('onclick')||'';const m=raw.match(/'(.+?)'/);const title=el.querySelector('.title,b');return {el,id:el.dataset.gameId||(m&&m[1])||el.id||('game-'+i),name:title?title.textContent.trim():'بازی آموزشی'};});}
 function doneCount(){return allGames().filter(g=>progress.done[g.id]).length;}
 function render(){const all=allGames(),n=doneCount();all.forEach(g=>{const y=!!progress.done[g.id];g.el.classList.toggle('done',y);const st=g.el.querySelector('.status');if(st)st.textContent=y?'✓ تکمیل شده':'آماده بازی';});document.getElementById('progressLabel').textContent=faNum(n)+' از '+faNum(all.length)+' بازی تکمیل شده';document.getElementById('progressBar').style.width=(n/all.length*100)+'%';}
 function miniGameDocument(id){
