@@ -123,5 +123,178 @@ body.standalone #oc-root video{max-width:100%}
 
 <script src="./config.js"></script>
 <script defer src="./online-classroom.js"></script>
+
+<section id="stage-class-app" dir="rtl">
+  <header class="sc-top">
+    <strong>کلاس آنلاین</strong>
+    <span id="sc-class-status">هنوز کلاسی انتخاب نشده</span>
+    <button id="sc-teacher-menu" hidden>⋮</button>
+  </header>
+
+  <section id="sc-entry" class="sc-panel">
+    <h3>ورود به کلاس</h3>
+    <button id="sc-create">ساخت کلاس جدید (معلم)</button>
+    <hr>
+    <input id="sc-code" placeholder="کد ورود کلاس">
+    <button id="sc-join">ورود دانش‌آموز</button>
+    <p id="sc-entry-message"></p>
+    <div id="sc-created-code"></div>
+  </section>
+
+  <section id="sc-chat" class="sc-panel" hidden>
+    <div class="sc-heading">گفتگوی کلاس</div>
+    <div id="sc-messages"></div>
+    <div class="sc-compose">
+      <input id="sc-message" placeholder="پیام خود را بنویسید...">
+      <button id="sc-send">ارسال</button>
+    </div>
+  </section>
+
+  <section id="sc-board" class="sc-panel" hidden>
+    <div class="sc-heading">تخته کلاس</div>
+    <div class="sc-tools">
+      <button id="sc-mic">🎙 روشن کردن میکروفون</button>
+      <button id="sc-clear">پاک کردن تخته</button>
+      <button id="sc-back-chat">بازگشت به گفتگو</button>
+    </div>
+    <canvas id="sc-canvas"></canvas>
+    <p id="sc-teacher-audio-status">صدای معلم هنوز فعال نشده است.</p>
+    <audio id="sc-teacher-audio" autoplay playsinline></audio>
+  </section>
+
+  <section id="sc-menu" class="sc-panel" hidden>
+    <h3>مدیریت کلاس - معلم</h3>
+    <button id="sc-start">شروع کلاس</button>
+    <button id="sc-attendance">حضور و غیاب</button>
+    <button id="sc-open-board">فعال‌کردن تخته و بستن چت</button>
+    <button id="sc-end">پایان کلاس</button>
+    <div id="sc-attendance-area"></div>
+  </section>
+</section>
+
+<style>
+#stage-class-app{font-family:Tahoma,Arial,sans-serif;color:#203047;margin:16px auto;max-width:1000px}
+#stage-class-app *{box-sizing:border-box}
+#stage-class-app .sc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;background:#fff;border-radius:15px;box-shadow:0 2px 12px #0001}
+#stage-class-app button{border:0;border-radius:10px;padding:12px 15px;background:#1976d2;color:white;cursor:pointer;margin:4px}
+#stage-class-app input{padding:13px;border:1px solid #d5deea;border-radius:10px;min-width:0}
+#stage-class-app .sc-panel{background:white;border-radius:15px;padding:18px;margin-top:12px;box-shadow:0 2px 12px #0001}
+#stage-class-app .sc-heading{font-weight:bold;padding:10px;border-bottom:1px solid #eee}
+#sc-messages{height:52vh;min-height:250px;overflow:auto;padding:12px;background:#f3f6fa;border-radius:12px;margin:12px 0}
+#sc-messages .sc-msg{background:white;padding:11px 14px;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+#sc-messages small{display:block;color:#888;margin-top:5px}
+#stage-class-app .sc-compose{display:flex;gap:8px}
+#sc-message{flex:1}
+#sc-canvas{width:100%;height:55vh;min-height:280px;background:white;border:2px solid #dce5ef;border-radius:12px;touch-action:none}
+#stage-class-app .sc-tools{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#sc-menu button{display:block;width:100%;text-align:right}
+@media(max-width:600px){#stage-class-app .sc-top{flex-wrap:wrap}#stage-class-app .sc-panel{padding:12px}}
+</style>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const show = (id, yes) => $(id).hidden = !yes;
+let role = null, classCode = null, micStream = null;
+let drawing = false, ctx = null;
+
+function message(text){ $("sc-entry-message").textContent=text; }
+function teacherOnly(){
+  show("sc-teacher-menu", role==="teacher");
+}
+function enterClass(code, userRole){
+  classCode=code; role=userRole;
+  $("sc-class-status").textContent="کد کلاس: "+code;
+  show("sc-entry",false);
+  show("sc-chat",true);
+  show("sc-board",false);
+  show("sc-menu",false);
+  teacherOnly();
+}
+$("sc-create").onclick=()=>{
+  const code=String(Math.floor(100000+Math.random()*900000));
+  enterClass(code,"teacher");
+  $("sc-created-code").textContent="کد ورود دانش‌آموزان: "+code;
+  message("کلاس ساخته شد. کد را در اختیار دانش‌آموزان قرار دهید.");
+};
+$("sc-join").onclick=()=>{
+  const code=$("sc-code").value.trim();
+  if(!/^[0-9]{6}$/.test(code)){message("کد شش‌رقمی معتبر وارد کنید.");return;}
+  enterClass(code,"student");
+  message("رابط نمایشی وارد کلاس شد. برای ورود واقعی باید کد در سرور بررسی شود.");
+};
+$("sc-teacher-menu").onclick=()=>show("sc-menu", $("sc-menu").hidden);
+$("sc-start").onclick=()=>{$("sc-class-status").textContent="کلاس در حال برگزاری است";show("sc-menu",false);};
+$("sc-open-board").onclick=()=>{
+  if(role!=="teacher")return;
+  show("sc-chat",false); show("sc-board",true); show("sc-menu",false);
+  $("sc-class-status").textContent="تخته فعال است";
+  initCanvas();
+};
+$("sc-back-chat").onclick=()=>{
+  if(role!=="teacher")return;
+  show("sc-board",false);show("sc-chat",true);
+  $("sc-class-status").textContent="گفتگوی کلاس";
+  stopMic();
+};
+$("sc-end").onclick=()=>{
+  stopMic(); show("sc-menu",false);show("sc-board",false);
+  show("sc-chat",false);show("sc-entry",true);
+  role=null;classCode=null;teacherOnly();
+};
+$("sc-send").onclick=()=>{
+  const value=$("sc-message").value.trim();
+  if(!value)return;
+  const item=document.createElement("div");
+  item.className="sc-msg";
+  item.textContent=value;
+  $("sc-messages").appendChild(item);
+  $("sc-message").value="";
+  $("sc-messages").scrollTop=$("sc-messages").scrollHeight;
+};
+$("sc-message").onkeydown=e=>{if(e.key==="Enter")$("sc-send").click();};
+
+function initCanvas(){
+ const canvas=$("sc-canvas");
+ const rect=canvas.getBoundingClientRect();
+ const ratio=window.devicePixelRatio||1;
+ canvas.width=rect.width*ratio;canvas.height=rect.height*ratio;
+ ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);
+ ctx.lineWidth=3;ctx.lineCap="round";ctx.strokeStyle="#183d70";
+}
+$("sc-canvas").onpointerdown=e=>{
+ if(role!=="teacher")return;
+ drawing=true;const r=e.currentTarget.getBoundingClientRect();
+ ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top);
+};
+$("sc-canvas").onpointermove=e=>{
+ if(!drawing||role!=="teacher")return;
+ const r=e.currentTarget.getBoundingClientRect();
+ ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke();
+};
+$("sc-canvas").onpointerup=()=>drawing=false;
+$("sc-canvas").onpointerleave=()=>drawing=false;
+$("sc-clear").onclick=()=>{if(role==="teacher")initCanvas();};
+
+async function stopMic(){
+ if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+ $("sc-mic").textContent="🎙 روشن کردن میکروفون";
+}
+$("sc-mic").onclick=async()=>{
+ if(role!=="teacher")return;
+ if(micStream){await stopMic();return;}
+ try{
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  $("sc-mic").textContent="🔇 خاموش کردن میکروفون";
+  $("sc-teacher-audio-status").textContent="میکروفون معلم فعال است.";
+ }catch(e){alert("دسترسی میکروفون ممکن نشد: "+e.message);}
+};
+$("sc-attendance").onclick=()=>{
+ if(role!=="teacher")return;
+ $("sc-attendance-area").textContent="فهرست حضور و غیاب پس از اتصال اعضای واقعی کلاس نمایش داده می‌شود.";
+};
+})();
+</script>
+
 </body>
 </html>
