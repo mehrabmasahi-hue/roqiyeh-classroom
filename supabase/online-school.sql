@@ -35,7 +35,7 @@ create table if not exists public.oc_messages (
  file_name text,
  file_type text,
  created_at timestamptz not null default now(),
- constraint oc_message_content check (char_length(body)<=5000 or file_url is not null)
+ constraint oc_message_content check (char_length(body)<=5000 or file_path is not null)
 );
 create table if not exists public.oc_board (
  room_id uuid primary key references public.oc_rooms(id) on delete cascade,
