@@ -22,3 +22,46 @@
 #oc-root video{width:min(100%,300px);background:#111;border-radius:12px}
 #oc-root .oc-hidden{display:none!important}
 @media(max-width:600px){#oc-root .oc-body{padding:9px}#oc-root .oc-top h2{font-size:16px}}
+
+
+
+/* Unified online classroom design */
+#oc-main-integration { direction:rtl; }
+#oc-launch {
+  position:fixed; z-index:9998; left:18px; bottom:18px;
+  background:linear-gradient(120deg,#176b68,#2456a5);
+  color:white; border:0; border-radius:18px;
+  padding:14px 20px; font-weight:900;
+  box-shadow:0 10px 30px #17324d35;
+}
+#oc-root {
+  background:linear-gradient(145deg,#edf4ff,#f1fbf7);
+  color:#183047; font-family:Tahoma,sans-serif;
+}
+#oc-root .oc-top {
+  background:linear-gradient(110deg,#123b50,#176b68,#2456a5);
+  padding:16px 20px; box-shadow:0 5px 22px #123b5025;
+}
+#oc-root .oc-body {max-width:1250px;padding:18px;}
+#oc-root .oc-card {
+  border:1px solid #dce7f1; border-radius:20px;
+  box-shadow:0 8px 26px #17324d0b; padding:17px;
+}
+#oc-root button {
+  border-radius:12px; padding:10px 16px;
+  transition:transform .15s,filter .15s;
+}
+#oc-root button:active {transform:scale(.97);}
+#oc-root input,#oc-root textarea,#oc-root select {
+  border:1px solid #cbd9e7; border-radius:12px;
+  padding:12px; outline:none;
+}
+#oc-root input:focus,#oc-root textarea:focus {
+  border-color:#287c83; box-shadow:0 0 0 3px #287c8318;
+}
+#oc-root .oc-msg {border-radius:15px;padding:11px 14px;}
+#oc-root #oc-board {border-radius:16px;border:1px solid #d5e0ec;}
+@media(max-width:600px){
+  #oc-launch {left:12px;bottom:12px;padding:12px 15px;}
+  #oc-root .oc-body {padding:9px;}
+}
