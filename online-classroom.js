@@ -174,9 +174,48 @@ async function attend(){
  if(!state.room)return;const {error}=await state.sb.from('oc_attendance').upsert({room_id:state.room,user_id:state.user.id,student_name:state.profile.display_name,status:'present'},{onConflict:'room_id,user_id'});
  say('oc-att-status',error?error.message:'حضور شما ثبت شد.');await loadAttendance();
 }
+
+async function requestMediaAccess(video=true){
+ if(!window.isSecureContext){
+  throw new Error('صفحه باید با HTTPS باز شود.');
+ }
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+  throw new Error('این مرورگر دسترسی دوربین را پشتیبانی نمی‌کند.');
+ }
+ if(state.local){
+  const audioOK=state.local.getAudioTracks().some(t=>t.readyState==='live');
+  const videoOK=!video || state.local.getVideoTracks().some(t=>t.readyState==='live');
+  if(audioOK && videoOK)return state.local;
+  state.local.getTracks().forEach(t=>t.stop());
+  state.local=null;
+ }
+ try{
+  state.local=await navigator.mediaDevices.getUserMedia({
+   audio:true,
+   video:video?{facingMode:'user'}:false
+  });
+  const localVideo=$('oc-local');
+  if(localVideo){
+   localVideo.srcObject=state.local;
+   localVideo.muted=true;
+   localVideo.playsInline=true;
+   try{await localVideo.play()}catch(_){}
+  }
+  say('oc-call-status','دوربین و میکروفون فعال شدند. اکنون می‌توانید تماس را شروع کنید.');
+  return state.local;
+ }catch(e){
+  let msg=e.message||'خطای ناشناخته';
+  if(e.name==='NotAllowedError')msg='مجوز دوربین یا میکروفون رد شده است. مجوز سایت را در تنظیمات مرورگر فعال کنید.';
+  if(e.name==='NotFoundError')msg='دوربین یا میکروفون در دستگاه پیدا نشد.';
+  if(e.name==='NotReadableError')msg='دوربین توسط برنامه دیگری استفاده می‌شود.';
+  if(e.name==='OverconstrainedError')msg='تنظیمات دوربین پشتیبانی نمی‌شود.';
+  throw new Error(msg);
+ }
+}
+
 async function makePeer(peer,video,initiator){
  state.peer=peer;state.callId=crypto.randomUUID();state.candidateQueue=[];
- state.local=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false});
+ await requestMediaAccess(video);
  $('oc-local').srcObject=state.local;
  state.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
  state.remote=new MediaStream();$('oc-remote').srcObject=state.remote;
@@ -217,10 +256,17 @@ async function handleInbox(p){
  }catch(e){say('oc-call-status','خطای تماس: '+e.message);hangup(false)}
 }
 async function startCall(video){
- const peer=$('oc-peer').value;if(!peer||peer===state.user.id)return say('oc-call-status','ابتدا یک دانش‌آموز را انتخاب کنید.');
- if(!navigator.mediaDevices?.getUserMedia)return say('oc-call-status','مرورگر باید از HTTPS و تماس پشتیبانی کند.');
- try{await makePeer(peer,video,true);say('oc-call-status','درخواست تماس ارسال شد؛ منتظر پاسخ مخاطب هستیم.')}
- catch(e){say('oc-call-status','تماس برقرار نشد: '+e.message);hangup(false)}
+ const peer=$('oc-peer')?.value;
+ if(!peer || peer===state.user?.id)
+  return say('oc-call-status','ابتدا یک دانش‌آموز را انتخاب کنید.');
+ try{
+  await requestMediaAccess(video);
+  await makePeer(peer,video,true);
+  say('oc-call-status','درخواست تماس ارسال شد؛ منتظر پاسخ مخاطب هستیم.');
+ }catch(e){
+  say('oc-call-status','تماس برقرار نشد: '+e.message);
+  if(state.pc)hangup(false);
+ }
 }
 function hangup(notify=true){
  if(notify&&state.peer&&state.callId)sendInbox(state.peer,{type:'hangup',callId:state.callId}).catch(()=>{});
@@ -242,6 +288,13 @@ function bind(){
  const c=$('oc-board');c.onpointerdown=e=>{if(!state.room)return;c.setPointerCapture(e.pointerId);state.stroke={color:state.tool==='eraser'?'#ffffff':'#1f5c50',width:state.tool==='eraser'?28:4,points:[pos(e)]};state.strokes.push(state.stroke);drawBoard()};
  c.onpointermove=e=>{if(!state.stroke)return;state.stroke.points.push(pos(e));drawBoard()};
  c.onpointerup=()=>{if(state.stroke){state.stroke=null;saveBoard()}};
+ $('oc-camera-test').onclick=async()=>{
+  const b=$('oc-camera-test');
+  b.disabled=true;
+  try{await requestMediaAccess(true)}
+  catch(e){say('oc-call-status',e.message)}
+  finally{b.disabled=false}
+ };
  $('oc-call-audio').onclick=()=>startCall(false);$('oc-call-video').onclick=()=>startCall(true);$('oc-hangup').onclick=hangup;
 }
 bind();init();

@@ -245,6 +245,21 @@ body.standalone #oc-root #oc-auth input:focus {
 <style>
 #oc-peer{min-height:48px;padding:10px;border:1px solid #cbd5e1;border-radius:12px;background:white}
 </style>
+
+<style id="oc-camera-permission-fix">
+#oc-camera-test {
+ display:inline-flex!important;align-items:center;justify-content:center;
+ min-height:46px;padding:10px 16px;border:0;border-radius:12px;
+ background:#176b68;color:white;font-weight:700;cursor:pointer;
+}
+#oc-local,#oc-remote {
+ display:block!important;width:100%;max-width:520px;
+ min-height:160px;max-height:38vh;object-fit:contain;
+ background:#101820;border-radius:14px;
+}
+#oc-call-status {white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+
 </head>
 
 <body class="standalone">
@@ -332,7 +347,7 @@ body.standalone #oc-root #oc-auth input:focus {
     <div class="oc-card"><h3>🟢 حضور و غیاب</h3><p class="oc-muted">معلم جلسه حضور و غیاب را باز می‌کند؛ دانش‌آموز با انتخاب دکمه حضور خود را اعلام می‌کند.</p><div class="oc-row"><button id="oc-att-open" class="oc-hidden">شروع حضور و غیاب</button><button id="oc-attend">ثبت حضور من</button></div><div id="oc-att-status" class="oc-muted"></div><div id="oc-att-list" class="oc-list"></div></div>
    </div>
    <div class="oc-card"><div class="oc-row"><h3 style="flex:1">🖍 تخته هوشمند</h3><button id="oc-pen">قلم</button><button id="oc-eraser" class="secondary">پاک‌کن</button><button id="oc-clear" class="danger">پاک‌کردن تخته</button></div><canvas id="oc-board" width="1200" height="500"></canvas><p class="oc-muted">تغییرات تخته برای اعضای همان کلاس همگام می‌شود.</p></div>
-   <div class="oc-card"><h3>📹 تماس صوتی / تصویری دونفره</h3><p class="oc-muted">برای تماس، شناسه کاربری طرف مقابل را وارد کنید. تماس مستقیم مرورگر است؛ برای پایداری روی شبکه‌های مختلف باید TURN تنظیم شود. تماس گروهی نیازمند سرور SFU مانند LiveKit است و در این بسته فعال نشده است.</p><div class="oc-row"><select id="oc-peer" style="flex:1;min-width:130px"><option value="">انتخاب دانش‌آموز</option></select><button id="oc-call-audio">تماس صوتی</button><button id="oc-call-video">تماس تصویری</button><button id="oc-hangup" class="danger">پایان تماس</button></div><div class="oc-row"><video id="oc-local" autoplay muted playsinline></video><video id="oc-remote" autoplay playsinline></video></div><p id="oc-call-status" class="oc-muted"></p></div>
+   <div class="oc-card"><h3>📹 تماس تصویری</h3><p class="oc-muted">برای تماس، شناسه کاربری طرف مقابل را وارد کنید. تماس مستقیم مرورگر است؛ برای پایداری روی شبکه‌های مختلف باید TURN تنظیم شود. تماس گروهی نیازمند سرور SFU مانند LiveKit است و در این بسته فعال نشده است.</p><div class="oc-row"><select id="oc-peer" style="flex:1;min-width:130px"><option value="">انتخاب دانش‌آموز</option></select><button id="oc-call-audio">تماس صوتی</button><button id="oc-camera-test" type="button">🎥 فعال‌سازی دوربین و میکروفون</button><button id="oc-call-video">تماس تصویری</button><button id="oc-hangup" class="danger">پایان تماس</button></div><div class="oc-row"><video id="oc-local" autoplay muted playsinline></video><video id="oc-remote" autoplay playsinline></video></div><p id="oc-call-status" class="oc-muted"></p></div>
   </div>
  </div>
 </section>
