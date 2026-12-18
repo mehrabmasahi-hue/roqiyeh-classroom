@@ -73,6 +73,43 @@ body.standalone #oc-root video{max-width:100%}
       <p id="oc-invite-result" class="oc-muted"></p>
     </div>
     <p id="oc-role" class="oc-muted"></p>
+<section id="oc-messenger-shell" class="oc-messenger">
+  <aside class="oc-conversations">
+    <div class="oc-messenger-brand">💬 کلاس هوشمند</div>
+    <input id="oc-conversation-search" placeholder="جستجوی گفتگو..." />
+    <button class="oc-conversation active" data-chat="group">
+      👥 گفتگوی عمومی کلاس
+    </button>
+    <div class="oc-private-title">گفتگوهای خصوصی</div>
+    <div id="oc-private-list"></div>
+  </aside>
+
+  <main class="oc-chat-main">
+    <header class="oc-chat-header">
+      <div>
+        <strong id="oc-chat-title">گفتگوی عمومی کلاس</strong>
+        <small>محیط ارتباطی کلاس</small>
+      </div>
+      <div class="oc-chat-actions">
+        <button id="oc-open-audio">📞 صوتی</button>
+        <button id="oc-open-video">📹 تصویری</button>
+      </div>
+    </header>
+
+    <div id="oc-chat-slot"></div>
+
+    <div id="oc-direct-messages" hidden></div>
+
+    <footer class="oc-chat-footer">
+      <button id="oc-chat-file" title="ارسال فایل">📎</button>
+      <input id="oc-chat-file-input" type="file" hidden
+        accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx" />
+      <input id="oc-direct-input" placeholder="پیام خود را بنویسید..." />
+      <button id="oc-direct-send">ارسال</button>
+    </footer>
+  </main>
+</section>
+
    </div>
    <div class="oc-grid">
     <div class="oc-card"><h3>💬 گفت‌وگوی کلاس</h3><div id="oc-messages" class="oc-list" aria-live="polite"></div><div class="oc-row" style="margin-top:8px"><input id="oc-message" placeholder="پیام خود را بنویسید…" style="flex:1"><button id="oc-send">ارسال</button></div><div class="oc-row" style="margin-top:8px"><input id="oc-file" type="file" accept="image/*,audio/*,video/*,.pdf,.doc,.docx" style="flex:1"><button id="oc-upload">ارسال فایل</button><button id="oc-record">🎙 ضبط ویس</button></div><p id="oc-chat-status" class="oc-muted"></p></div>

@@ -184,3 +184,38 @@
   #oc-root .oc-card {padding:11px}
   #oc-root .oc-row button {flex:1}
 }
+
+
+.oc-messenger {
+  display:grid; grid-template-columns:270px minmax(0,1fr);
+  min-height:650px; height:75vh; max-height:850px;
+  background:#f4f7fb; border:1px solid #dce5ef;
+  border-radius:18px; overflow:hidden; direction:rtl;
+  font-family:Tahoma,Arial,sans-serif; margin:18px 0;
+}
+.oc-conversations {background:#fff;border-left:1px solid #e3eaf2;padding:15px;overflow:auto}
+.oc-messenger-brand {font-size:19px;font-weight:bold;padding:12px;color:#1976d2}
+.oc-conversations input {width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;margin-bottom:12px}
+.oc-conversation {display:block;width:100%;padding:14px;text-align:right;border:0;border-radius:12px;background:#f2f6fa;margin:5px 0;cursor:pointer}
+.oc-conversation.active {background:#dceeff;color:#1265b0}
+.oc-private-title {padding:15px 5px 5px;font-weight:bold;color:#667}
+.oc-chat-main {display:flex;flex-direction:column;min-width:0;background:#f7f9fc}
+.oc-chat-header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px;background:#fff;border-bottom:1px solid #e5eaf0}
+.oc-chat-header small {display:block;color:#888;margin-top:5px}
+.oc-chat-actions {display:flex;gap:6px}
+.oc-chat-actions button,.oc-chat-footer button {border:0;border-radius:10px;padding:10px;background:#e4f1ff;color:#1768ad;cursor:pointer}
+.oc-chat-footer {display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid #e5eaf0}
+.oc-chat-footer input {flex:1;min-width:0;padding:12px;border:1px solid #dce3eb;border-radius:12px}
+#oc-chat-slot {flex:1;min-height:0;overflow:auto;padding:10px}
+#oc-chat-slot .oc-card {margin:0;height:100%;box-sizing:border-box}
+#oc-direct-messages {flex:1;overflow:auto;padding:15px}
+.oc-direct-message {padding:10px 13px;background:#fff;border-radius:13px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.oc-direct-message small {display:block;color:#888;margin-top:5px}
+@media(max-width:650px) {
+ .oc-messenger {grid-template-columns:105px minmax(0,1fr);height:75vh}
+ .oc-conversations {padding:7px}
+ .oc-messenger-brand {font-size:13px;padding:8px}
+ .oc-conversation {font-size:11px;padding:10px 5px}
+ .oc-chat-header {flex-wrap:wrap}
+ .oc-chat-actions button {font-size:11px;padding:8px}
+}

@@ -193,3 +193,145 @@ function bind(){
 }
 bind();init();
 })();
+
+
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const shell = $("oc-messenger-shell");
+  if (!shell || shell.dataset.ready) return;
+  shell.dataset.ready = "1";
+
+  const slot = $("oc-chat-slot");
+  const direct = $("oc-direct-messages");
+  const input = $("oc-direct-input");
+  const title = $("oc-chat-title");
+  let activeRoom = "group";
+  let client = null;
+  let currentUser = null;
+  let roomId = null;
+  let channel = null;
+
+  function notify(message) { alert(message); }
+
+  function mountGroupChat() {
+    const card = document.querySelector("#oc-messages")?.closest(".oc-card");
+    if (card && slot && !slot.contains(card)) slot.appendChild(card);
+  }
+
+  function showGroup() {
+    activeRoom = "group";
+    title.textContent = "گفتگوی عمومی کلاس";
+    slot.hidden = false;
+    direct.hidden = true;
+    mountGroupChat();
+    document.querySelectorAll(".oc-conversation").forEach(x =>
+      x.classList.toggle("active", x.dataset.chat === "group"));
+  }
+
+  async function loadPrivateMessages() {
+    if (!client || !currentUser || !roomId || activeRoom === "group") return;
+    const other = activeRoom;
+    const { data, error } = await client.from("oc_direct_messages")
+      .select("*").eq("room_id", roomId)
+      .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${other}),and(sender_id.eq.${other},recipient_id.eq.${currentUser.id})`)
+      .order("created_at", { ascending: true }).limit(200);
+
+    if (error) {
+      console.error(error);
+      notify("دریافت پیام خصوصی ناموفق بود. تنظیمات SQL را بررسی کنید.");
+      return;
+    }
+
+    direct.replaceChildren();
+    (data || []).forEach(msg => {
+      const div = document.createElement("div");
+      div.className = "oc-direct-message";
+      const body = document.createElement("div");
+      body.textContent = msg.body || "پیوست";
+      const time = document.createElement("small");
+      time.textContent = new Date(msg.created_at).toLocaleString();
+      div.append(body, time);
+      direct.appendChild(div);
+    });
+    direct.scrollTop = direct.scrollHeight;
+  }
+
+  async function sendPrivateMessage() {
+    const body = input.value.trim();
+    if (!body) return;
+    if (!client || !currentUser || !roomId || activeRoom === "group") {
+      notify("ابتدا وارد حساب شوید و یک کلاس انتخاب کنید.");
+      return;
+    }
+    const { error } = await client.from("oc_direct_messages").insert({
+      room_id: roomId,
+      sender_id: currentUser.id,
+      recipient_id: activeRoom,
+      body
+    });
+    if (error) {
+      console.error(error);
+      notify("ارسال پیام انجام نشد. دسترسی‌ها و جدول پیام خصوصی را بررسی کنید.");
+      return;
+    }
+    input.value = "";
+    loadPrivateMessages();
+  }
+
+  $("oc-direct-send")?.addEventListener("click", sendPrivateMessage);
+  input?.addEventListener("keydown", e => {
+    if (e.key === "Enter") sendPrivateMessage();
+  });
+
+  document.querySelectorAll("[data-chat='group']").forEach(btn =>
+    btn.addEventListener("click", showGroup));
+
+  $("oc-conversation-search")?.addEventListener("input", e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll(".oc-conversation").forEach(btn => {
+      btn.hidden = !btn.textContent.toLowerCase().includes(q);
+    });
+  });
+
+  $("oc-chat-file")?.addEventListener("click", () => $("oc-chat-file-input")?.click());
+
+  $("oc-open-audio")?.addEventListener("click", () => {
+    document.querySelector("#oc-audio-call, [data-call='audio']")?.click()
+      || notify("برای تماس صوتی از بخش تماس‌های کلاس استفاده کنید.");
+  });
+  $("oc-open-video")?.addEventListener("click", () => {
+    document.querySelector("#oc-video-call, [data-call='video']")?.click()
+      || notify("برای تماس تصویری از بخش تماس‌های کلاس استفاده کنید.");
+  });
+
+  function findSupabase() {
+    client = window.ocSupabase || window.supabaseClient ||
+      window.OC_SUPABASE_CLIENT || null;
+    currentUser = window.ocCurrentUser || null;
+    roomId = window.ocCurrentRoomId || null;
+  }
+
+  findSupabase();
+  showGroup();
+
+  const observer = new MutationObserver(() => {
+    mountGroupChat();
+    findSupabase();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  window.ocMessenger = {
+    setSession(c, u, r) {
+      client = c; currentUser = u; roomId = r;
+    },
+    openPrivate(userId, userName) {
+      activeRoom = userId;
+      title.textContent = userName || "گفتگوی خصوصی";
+      slot.hidden = true;
+      direct.hidden = false;
+      loadPrivateMessages();
+    },
+    refresh: loadPrivateMessages
+  };
+})();
