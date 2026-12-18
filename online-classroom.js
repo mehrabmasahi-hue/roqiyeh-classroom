@@ -8,7 +8,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function root(open){$('oc-root').classList.toggle('open',open)}
 async function init(){
  try{
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const supabaseLib=window.supabase;
+  if(!supabaseLib || typeof supabaseLib.createClient!=='function'){
+   throw new Error('کتابخانه محلی Supabase بارگذاری نشد. فایل vendor/supabase-v2.js را بررسی کنید.');
+  }
+  const {createClient}=supabaseLib;
   const cfg=window.OC_SUPABASE_CONFIG||{};
   if(!cfg.url||!cfg.anonKey){say('oc-auth-status','ابتدا فایل config.js را با آدرس پروژه و کلید Publishable تنظیم کنید.');return}
   state.sb=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
