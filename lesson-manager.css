@@ -1,0 +1,28 @@
+.lesson-published{max-width:960px;margin:34px auto;padding:18px;background:#fff;border:2px solid #dbe4f0;border-radius:20px}
+.lesson-published-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lesson-published-head h2{font-size:24px;margin:0;color:#1d2b4a}
+.lesson-published-head p{margin:4px 0 0;color:#5d6a85;font-size:13px}
+.lesson-published-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin-top:16px}
+.lesson-published-card{display:flex;flex-direction:column;gap:8px;min-height:130px;padding:16px;border:2px solid #dbe4f0;border-bottom:6px solid #1f5c50;border-radius:17px;background:#f9fbff;color:#1d2b4a;text-decoration:none}
+.lesson-published-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #1d2b4a18}
+.lesson-published-card b{font-size:17px;line-height:1.7}
+.lesson-published-card small{color:#5d6a85;font-size:12px;margin-top:auto}
+.lesson-published-empty{padding:18px;text-align:center;color:#5d6a85;background:#f4f7fc;border-radius:14px}
+.lesson-admin-panel{position:fixed;inset:0;z-index:120;display:none;overflow:auto;background:#f4f7fc;padding:16px}
+.lesson-admin-panel.show{display:block}
+.lesson-admin-inner{max-width:760px;margin:12px auto;background:#fff;border:2px solid #dbe4f0;border-radius:22px;padding:20px;box-shadow:0 18px 50px #14233f25}
+.lesson-admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lesson-admin-top h2{margin:0;color:#1f5c50;font-size:23px}
+.lesson-admin-field{display:block;margin:15px 0}
+.lesson-admin-field span{display:block;font-weight:800;margin-bottom:7px}
+.lesson-admin-field input{width:100%;padding:12px;border:2px solid #dbe4f0;border-radius:12px;background:#fff}
+.lesson-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.lesson-admin-actions button{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
+.lesson-admin-primary{background:#1f5c50;color:#fff}
+.lesson-admin-secondary{background:#edf1f7;color:#1d2b4a}
+.lesson-admin-status{min-height:28px;margin:10px 0;color:#1f5c50;font-size:13px}
+.lesson-admin-list{border-top:1px solid #dbe4f0;margin-top:18px;padding-top:14px}
+.lesson-admin-list h3{margin:0 0 10px}
+.lesson-admin-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #dbe4f0;border-radius:12px;margin:8px 0}
+.lesson-admin-item button{border:0;border-radius:9px;background:#f1f3f8;padding:7px 10px;font:inherit;cursor:pointer}
+@media(max-width:520px){.lesson-admin-inner{padding:14px}.lesson-admin-top h2{font-size:19px}.lesson-admin-item{align-items:flex-start;flex-direction:column}}
